@@ -53,7 +53,7 @@ func (c *CloudFlare) WhisperLarge(audio []byte) (string, error) {
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return "", nil
+		return "", err
 	}
 	defer resp.Body.Close()
 
