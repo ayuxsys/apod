@@ -8,10 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ayuxsys/apod/uploader"
 	"github.com/ayuxsys/pkg/log"
 	"github.com/ayuxsys/pkg/shell"
-	"google.golang.org/api/youtube/v3"
 )
 
 type output struct {
@@ -62,31 +60,6 @@ func (o output) createVideo() {
 
 	if err := shell.Execute(args...); err != nil {
 		log.Err.Fatalf("%v: stderr=%q", err, stderr.String())
-	}
-}
-
-func (o output) upload(apod APOD) {
-	if ytCreds != "" {
-		yt := uploader.Youtube{CredsJSON: ytCreds}
-		err := yt.Upload(
-			uploader.YouTubeVideo{
-				Path: o.video,
-				MetaData: uploader.YoutubeMetaData{
-					VideoSnippet: &youtube.VideoSnippet{
-						Title:       apod.Title,
-						Description: apod.CreateDescription(),
-						CategoryId:  "22",
-						Tags:        apod.Tags(),
-					},
-					VideoStatus: &youtube.VideoStatus{
-						PrivacyStatus: "public",
-					},
-				},
-			},
-		)
-		if err != nil {
-			log.Err.Printf("upload %q to youtube: %v", o.video, err)
-		}
 	}
 }
 

@@ -39,12 +39,7 @@ var (
 func (y Youtube) Upload(video YouTubeVideo) error {
 	y.ctx = context.Background()
 
-	cfg, err := y.getCfg()
-	if err != nil {
-		return fmt.Errorf("'getCfg': %v", err)
-	}
-
-	token, err := y.getTokenSource(cfg)
+	token, err := YTGetTokenSource(y.ctx, y.CredsJSON)
 	if err != nil {
 		return fmt.Errorf("'getTokenSource': %v", err)
 	}
@@ -55,22 +50,12 @@ func (y Youtube) Upload(video YouTubeVideo) error {
 	return nil
 }
 
-func (y Youtube) getCfg() (*oauth2.Config, error) {
-	data, err := os.ReadFile(y.CredsJSON)
+func YTGetTokenSource(ctx context.Context, credsFile string) (oauth2.TokenSource, error) {
+	cfg, err := ytGetOAuthCfg(credsFile)
 	if err != nil {
-		return &oauth2.Config{}, fmt.Errorf("read oauth2 client secret: %v", err)
+		return nil, fmt.Errorf("'getGoogleOAuthCfg': %v", err)
 	}
-	cfg, err := google.ConfigFromJSON(data, youtube.YoutubeUploadScope)
-	if err != nil {
-		return &oauth2.Config{}, fmt.Errorf("'google.ConfigFromJSON': %v", err)
-	}
-	if cfg.RedirectURL == "" {
-		cfg.RedirectURL = "http://localhost:8080"
-	}
-	return cfg, nil
-}
 
-func (y Youtube) getTokenSource(cfg *oauth2.Config) (oauth2.TokenSource, error) {
 	// try loading an existing token.
 	tok, err := loadToken(YtTokenFile)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -93,7 +78,7 @@ func (y Youtube) getTokenSource(cfg *oauth2.Config) (oauth2.TokenSource, error) 
 			return nil, fmt.Errorf("read authorization code: %w", err)
 		}
 
-		tok, err = cfg.Exchange(y.ctx, code)
+		tok, err = cfg.Exchange(ctx, code)
 		if err != nil {
 			return nil, fmt.Errorf("exchange token: %w", err)
 		}
@@ -104,9 +89,24 @@ func (y Youtube) getTokenSource(cfg *oauth2.Config) (oauth2.TokenSource, error) 
 	}
 
 	// return a token source that automatically refreshes expired tokens.
-	ts := cfg.TokenSource(y.ctx, tok)
+	ts := cfg.TokenSource(ctx, tok)
 
 	return ts, nil
+}
+
+func ytGetOAuthCfg(credsFile string) (*oauth2.Config, error) {
+	data, err := os.ReadFile(credsFile)
+	if err != nil {
+		return &oauth2.Config{}, fmt.Errorf("read oauth2 client secret: %v", err)
+	}
+	cfg, err := google.ConfigFromJSON(data, youtube.YoutubeUploadScope)
+	if err != nil {
+		return &oauth2.Config{}, fmt.Errorf("'google.ConfigFromJSON': %v", err)
+	}
+	if cfg.RedirectURL == "" {
+		cfg.RedirectURL = "http://localhost:8080"
+	}
+	return cfg, nil
 }
 
 func (y Youtube) uploadWithToken(token oauth2.TokenSource, video YouTubeVideo) error {
