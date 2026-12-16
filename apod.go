@@ -22,8 +22,8 @@ type APOD struct {
 	ImageURL    string `json:"hdurl"`
 }
 
-// FetchLatestAPOD fetches the latest Astronomy Picture of the Day from NASA's API
-func FetchLatestAPOD(apiKey string) APOD {
+// fetchLatestAPOD fetches the latest Astronomy Picture of the Day from NASA's API
+func fetchLatestAPOD(apiKey string) APOD {
 	url := fmt.Sprintf(
 		"https://science.nasa.gov/wp-json/wp/v2/apod-basic?api_key=%s&date=%s",
 		apiKey,
