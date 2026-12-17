@@ -27,14 +27,13 @@ func (o output) createVideo() {
 	shell.Stderr = &stderr
 
 	args := []string{
-		"-threads", "1",
 		"-loop", "1",
-		"-framerate", "1",
+		"-framerate", "30",
 		"-i", o.image,
 		"-i", o.audio,
 
-		"-vf", "scale=1920:1080:force_original_aspect_ratio=decrease" +
-			":flags=bicubic,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,subtitles=" + o.subtitles,
+		"-vf", "scale=1080:1920:force_original_aspect_ratio=decrease" +
+			":flags=bilinear,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=black,subtitles=" + o.subtitles,
 
 		"-c:v", "libx264",
 		"-preset", "ultrafast",
@@ -54,7 +53,8 @@ func (o output) createVideo() {
 
 		"-shortest",
 		"-movflags", "+faststart",
-
+		"-y",
+		"-threads", "1",
 		o.video,
 	}
 

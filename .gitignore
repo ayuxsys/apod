@@ -2,3 +2,4 @@
 *.json
 tests/
 dist/
+*.mp4

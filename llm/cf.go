@@ -38,11 +38,13 @@ func (c *CloudFlare) TextToSpeech(text string) ([]byte, error) {
 }
 
 func (c *CloudFlare) WhisperLarge(audio []byte) (string, error) {
+	//	speakers := []string{"luna", "hermes", "iris"}
 	url := c.baseAPIURL() + "/@cf/openai/whisper-large-v3-turbo"
 	b64AudioURL := "data:audio/mpeg;base64," + base64.StdEncoding.EncodeToString(audio)
 
 	reqData := must.Eval(json.Marshal(
 		map[string]string{
+			"speaker":  "hermes",
 			"audio":    b64AudioURL,
 			"language": "en",
 		},
