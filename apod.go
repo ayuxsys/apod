@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -16,6 +17,7 @@ import (
 
 type APOD struct {
 	Date        string `json:"date"`
+	Source      string `json:"source"`
 	Title       string `json:"title"`
 	Credit      string `json:"credit"`
 	CopyRight   string `json:"copyright"`
@@ -25,10 +27,19 @@ type APOD struct {
 
 // fetchLatestAPOD fetches the latest Astronomy Picture of the Day from NASA's API
 func fetchLatestAPOD(apiKey string) APOD {
+	return fetchAPOD(apiKey, time.Now().Format("2006-01-02"))
+}
+
+// fetchLatestAPOD fetches the Astronomy Picture of the Day data from NASA's API
+// date is the date of data to fetch in 'YYYY-MM-DD' format
+func fetchAPOD(apiKey, date string) APOD {
+	if _, err := time.Parse("2006-01-02", date); err != nil {
+		log.Err.Fatalf("invalid date %q: expected format YYYY-MM-DD", date)
+	}
 	url := fmt.Sprintf(
 		"https://science.nasa.gov/wp-json/wp/v2/apod-basic?api_key=%s&date=%s",
 		apiKey,
-		time.Now().Format("2006-01-02"),
+		date,
 	)
 
 	resp, err := http.DefaultClient.Get(url)
@@ -40,19 +51,33 @@ func fetchLatestAPOD(apiKey string) APOD {
 	data := string(must.Eval(io.ReadAll(resp.Body)))
 
 	return APOD{
+		Source:   gjson.Get(data, "0.permalink").String(),
 		Date:     gjson.Get(data, "0.date").String(),
 		Title:    gjson.Get(data, "0.title").String(),
 		ImageURL: gjson.Get(data, "0.hdurl").String(),
 		Credit:   htmlToText(gjson.Get(data, "0.credit").String()),
-		Explanation: strings.Replace(
+		Explanation: normalizeExplanation(
 			htmlToText(gjson.Get(data, "0.explanation").String()),
-			"Explanation: ", "", 1),
+		),
 		CopyRight: getCopyRightURL(gjson.Get(data, "0.copyright").String()),
 	}
 }
 
+// normalizeExplanation removes the "Explanation: " prefix and trims
+// everything from "Tomorrow:" onward, including leading/trailing whitespace.
+func normalizeExplanation(data string) string {
+	// Remove the "Explanation: " prefix (only the first occurrence).
+	data = strings.Replace(data, "Explanation: ", "", 1)
+
+	// Remove "Tomorrow:" and everything that follows it.
+	re := regexp.MustCompile(`Tomorrow's picture:.*$`)
+	result := strings.TrimSpace(re.ReplaceAllString(data, ""))
+
+	return result
+}
+
 func (a APOD) CreateDescription() string {
-	return fmt.Sprintf("%s\n credit: %s\n copyright: %s", a.Explanation, a.Credit, a.CopyRight)
+	return fmt.Sprintf("%s\n credit: %s\n copyright: %s\nsource: %s", a.Explanation, a.Credit, a.CopyRight, a.Source)
 }
 
 // DownloadImage downdloads the image from the given URL and saves it to the specified path

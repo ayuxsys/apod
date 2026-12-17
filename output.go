@@ -81,7 +81,7 @@ func deferOutput() output {
 func (o output) clean() {
 	if cleanFiles {
 		log.Info.Println("cleaning up...")
-		for _, file := range []string{o.image, o.audio, o.subtitles} {
+		for _, file := range []string{o.image, o.audio, o.subtitles, o.video} {
 			if err := os.Remove(file); err != nil {
 				log.Err.Fatalf("failed to remove file: %v", err)
 			}
