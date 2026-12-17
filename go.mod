@@ -4,7 +4,7 @@ go 1.26.8
 
 require (
 	github.com/PuerkitoBio/goquery v1.14.0
-	github.com/ayuxsys/pkg v0.2.8
+	github.com/ayuxsys/pkg v0.2.9
 	github.com/joho/godotenv v1.5.1
 	github.com/spf13/pflag v1.1.0
 	github.com/tidwall/gjson v1.21.3

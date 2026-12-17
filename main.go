@@ -17,6 +17,7 @@ var (
 
 func main() {
 	parseFlags()
+	log.EnableTimeStamps()
 
 	output := deferOutput()
 	defer output.clean()

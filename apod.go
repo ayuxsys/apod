@@ -86,7 +86,7 @@ func (a APOD) Tags() []string {
 }
 
 func (a APOD) CreateDescription() string {
-	return fmt.Sprintf("%s\nPicture taken on %s. Credit: %s", a.Explanation, a.Date, a.Credit)
+	return fmt.Sprintf("%s\n Date: %s Credit: %s", a.Explanation, a.Date, a.Credit)
 }
 
 // DownloadImage downdloads the image from the given URL and saves it to the specified path
