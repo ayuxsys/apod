@@ -25,6 +25,7 @@ func (o output) createVideo() {
 
 	var stderr bytes.Buffer
 	shell.Stderr = &stderr
+	shell.Stdout = os.Stdout
 
 	args := []string{
 		"-loop", "1",
