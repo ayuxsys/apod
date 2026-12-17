@@ -73,6 +73,8 @@ func normalizeExplanation(data string) string {
 	re := regexp.MustCompile(`Tomorrow's picture:.*$`)
 	result := strings.TrimSpace(re.ReplaceAllString(data, ""))
 
+	result += ". Subscribe to DailyAstro for tommorow's insightful update."
+
 	return result
 }
 
