@@ -27,6 +27,10 @@ func NewCFClient(accountID, apiKey string) *CloudFlare {
 	}
 }
 
+func (c *CloudFlare) name() string {
+	return "cloudflare worker AI"
+}
+
 // SpeechToSubtitles converts an audio bytes to vtt subtitles
 func (c *CloudFlare) SpeechToSubtitles(audio []byte) (string, error) {
 	return c.WhisperLarge(audio)
@@ -61,6 +65,10 @@ func (c *CloudFlare) WhisperLarge(audio []byte) (string, error) {
 
 	data := string(must.Eval(io.ReadAll(resp.Body)))
 
+	if resp.StatusCode != 200 {
+		return "", fmt.Errorf("%w: body=%q", ErrInvalidStatusCode, data)
+	}
+
 	return gjson.Get(data, "result.vtt").String(), nil
 }
 
@@ -86,12 +94,19 @@ func (c *CloudFlare) DeepGramAuraTTS(text string) ([]byte, error) {
 	}
 	defer resp.Body.Close()
 
-	return must.Eval(io.ReadAll(resp.Body)), nil
+	data := must.Eval(io.ReadAll(resp.Body))
+
+	if resp.StatusCode != 200 {
+		return nil, fmt.Errorf("%w: body=%q", ErrInvalidStatusCode, string(data))
+	}
+
+	return data, nil
 }
 
 func (c *CloudFlare) authHeader() http.Header {
 	return http.Header{
 		"Authorization": []string{"Bearer " + c.APIKey},
+		"Content-Type":  []string{"application/json"},
 	}
 }
 

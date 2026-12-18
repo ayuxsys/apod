@@ -14,13 +14,13 @@ func init() {
 	// load token.json in advance type shit
 	if uploadYouTube == true {
 		if _, err := uploader.YTGetTokenSource(googleOAuthCreds); err != nil {
-			log.Err.Fatal("'uploader.YTGetTokenSource': ", err)
+			log.Err.Println("'uploader.YTGetTokenSource': ", err)
 		}
 	}
 
 	if uploadDrive {
 		if _, err := uploader.GoogleDriveGetTokenSource(googleOAuthCreds); err != nil {
-			log.Err.Fatal("'uploader.GoogleDriveGetTokenSource': ", err)
+			log.Err.Println("'uploader.GoogleDriveGetTokenSource': ", err)
 		}
 	}
 }
@@ -74,7 +74,7 @@ func (o output) upPG(apod APOD) {
 func (o output) upYT(apod APOD) {
 	f := must.Eval(os.Open(o.video))
 	defer f.Close()
-	if uploadYouTube != true {
+	if uploadYouTube {
 		yt := uploader.Youtube{CredsJSON: googleOAuthCreds}
 		err := yt.Upload(
 			uploader.YouTubeVideo{
@@ -101,7 +101,7 @@ func (o output) upYT(apod APOD) {
 func (o output) upDrive(file uploader.File) string {
 	var url string
 
-	if uploadDrive == true {
+	if uploadDrive {
 		var err error
 		url, err = uploader.UploadGoogleDrive(file, googleOAuthCreds)
 		if err != nil {

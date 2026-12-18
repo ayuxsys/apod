@@ -13,7 +13,7 @@ import (
 func UploadGoogleDrive(file File, credsFile string) (string, error) {
 	ctx := context.Background()
 
-	// already called in start of the code so tokens.json should be present by now ig?
+	// already called in start of the ./upload.go so tokens.json should be present by now ig?
 	token, err := GoogleDriveGetTokenSource(credsFile)
 	if err != nil {
 		return "", fmt.Errorf("'GoogleDriveGetTokenSource': %v", err)

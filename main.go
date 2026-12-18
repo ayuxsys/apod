@@ -16,6 +16,7 @@ var (
 	cleanFiles     = false
 	video          = "apod-*.mp4"
 	requestTimeout = 30
+	ffmpegPreset   = "fast"
 )
 
 func main() {
@@ -39,7 +40,7 @@ func main() {
 	file.MustWrite(output.audio, transcription.Audio)
 	file.MustWrite(output.subtitles, []byte(transcription.Subtitles))
 
-	output.createVideo()
+	output.createVideo(FFMPEGPresetFromString(ffmpegPreset))
 	output.upload(apod)
 }
 
@@ -48,5 +49,6 @@ func parseFlags() {
 	pflag.BoolVarP(&cleanFiles, "clean", "c", cleanFiles, "clean temporarily generated files when generating video")
 	pflag.StringVarP(&video, "video", "o", video, "path to the video output file")
 	pflag.IntVarP(&requestTimeout, "timeout", "t", requestTimeout, "request timeout in seconds")
+	pflag.StringVarP(&ffmpegPreset, "ffmpeg-preset", "ffmpeg", ffmpegPreset, "ffmpeg preset to use while generating videos (slow, fast)")
 	pflag.Parse()
 }

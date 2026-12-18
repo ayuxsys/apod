@@ -14,7 +14,7 @@ func GoogleTokenSourceFromCredentials(credsFile, tokensFile string, scopes ...st
 	ctx := context.Background()
 	cfg, err := googleOAuthConfigFromCredentials(credsFile, scopes...)
 	if err != nil {
-		return nil, fmt.Errorf("'GoogleTokenSourceFromCredentials': %v", err)
+		return nil, fmt.Errorf("'googleOAuthConfigFromCredentials': %v", err)
 	}
 
 	// try loading an existing token.
