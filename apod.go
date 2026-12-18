@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"net/http"
@@ -121,9 +122,18 @@ func htmlToText(data string) string {
 	).Text()
 }
 
-// todo
 func (a APOD) InstaCaption() string {
-	return a.CreateDescription()
+	return a.CreateDescription() + "\n\n" + a.InstagramTags()
+}
+
+func (a APOD) InstagramTags() string {
+	var s bytes.Buffer
+	for _, tag := range a.Tags() {
+		s.WriteByte('#')
+		s.WriteString(tag)
+		s.WriteByte(' ')
+	}
+	return s.String()
 }
 
 // todo: use LLM inference to generate tags from explanation
