@@ -73,8 +73,8 @@ func normalizeExplanation(data string) string {
 	re := regexp.MustCompile(`Tomorrow's picture:.*$`)
 	result := strings.TrimSpace(re.ReplaceAllString(data, ""))
 
-	// todo need to add this somewhere else when i add other platforms like instagram
-	result += ". Subscribe to DailyAstro for tommorow's insightful update."
+	// // todo need to add this somewhere else when i add other platforms like instagram
+	// result += ". Subscribe to DailyAstro for tommorow's insightful update."
 
 	return result
 }
