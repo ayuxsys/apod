@@ -1,8 +1,8 @@
 package main
 
 import (
-	"context"
 	"os"
+	"path/filepath"
 
 	"github.com/ayuxsys/apod/uploader"
 	"github.com/ayuxsys/pkg/log"
@@ -12,9 +12,15 @@ import (
 
 func init() {
 	// load token.json in advance type shit
-	if ytCredsJSONFile != "" {
-		if _, err := uploader.YTGetTokenSource(context.Background(), ytCredsJSONFile); err != nil {
+	if uploadYouTube == true {
+		if _, err := uploader.YTGetTokenSource(googleOAuthCreds); err != nil {
 			log.Err.Fatal("'uploader.YTGetTokenSource': ", err)
+		}
+	}
+
+	if uploadDrive {
+		if _, err := uploader.GoogleDriveGetTokenSource(googleOAuthCreds); err != nil {
+			log.Err.Fatal("'uploader.GoogleDriveGetTokenSource': ", err)
 		}
 	}
 }
@@ -38,8 +44,17 @@ func (o output) upPG(apod APOD) {
 }
 
 func (o output) upYT(apod APOD) {
-	if ytCredsJSONFile != "" {
-		yt := uploader.Youtube{CredsJSON: ytCredsJSONFile}
+	f := must.Eval(os.Open(o.video))
+	defer f.Close()
+
+	file := uploader.File{
+		Name:     filepath.Base(o.video),
+		MimeType: "video/mp4",
+		Reader:   f,
+	}
+
+	if uploadYouTube != true {
+		yt := uploader.Youtube{CredsJSON: googleOAuthCreds}
 		err := yt.Upload(
 			uploader.YouTubeVideo{
 				Path: o.video,
@@ -60,4 +75,14 @@ func (o output) upYT(apod APOD) {
 			log.Err.Printf("upload %q to youtube: %v", o.video, err)
 		}
 	}
+
+	if uploadDrive == true {
+		url, err := uploader.UploadGoogleDrive(file, googleOAuthCreds)
+		if err != nil {
+			log.Err.Printf("upload to google drive failed: %v", err)
+		} else {
+			log.Info.Println("uploaded to google drive", url)
+		}
+	}
+
 }

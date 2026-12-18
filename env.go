@@ -2,16 +2,20 @@ package main
 
 import (
 	"os"
+	"strconv"
 
+	"github.com/ayuxsys/pkg/must"
 	"github.com/joho/godotenv"
 )
 
 var (
-	nasaAPIKey      string
-	cfwAccountID    string
-	cfwAPIKey       string
-	ytCredsJSONFile string
-	postgresURL     string
+	nasaAPIKey       string
+	cfwAccountID     string
+	cfwAPIKey        string
+	googleOAuthCreds string
+	uploadYouTube    bool
+	uploadDrive      bool
+	postgresURL      string
 )
 
 func init() {
@@ -23,5 +27,11 @@ func init() {
 	nasaAPIKey = os.Getenv("NASA_API_KEY")
 	cfwAccountID = os.Getenv("CFW_ACCOUNT_ID")
 	cfwAPIKey = os.Getenv("CFW_API_KEY")
-	ytCredsJSONFile = os.Getenv("YOUTUBE_OAUTH_CREDS")
+	googleOAuthCreds = os.Getenv("GOOGLE_0AUTH_CREDS")
+	uploadYouTube = loadBoolEnv("YOUTUBE")
+	uploadDrive = loadBoolEnv("DRIVE")
+}
+
+func loadBoolEnv(key string) bool {
+	return must.Eval(strconv.Atoi(os.Getenv(key))) != 0
 }

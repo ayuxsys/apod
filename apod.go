@@ -80,7 +80,7 @@ func normalizeExplanation(data string) string {
 }
 
 func (a APOD) CreateDescription() string {
-	return fmt.Sprintf("%s\n credit: %s\n copyright: %s\nsource: %s", a.Explanation, a.Credit, a.CopyRight, a.Source)
+	return fmt.Sprintf("%s\ncredit: %s\ncopyright: %s\nsource: %s", a.Explanation, a.Credit, a.CopyRight, a.Source)
 }
 
 // DownloadImage downdloads the image from the given URL and saves it to the specified path
