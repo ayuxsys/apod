@@ -44,7 +44,7 @@ func fetchAPOD(apiKey, date string) APOD {
 
 	resp, err := http.DefaultClient.Get(url)
 	if err != nil {
-		log.Err.Fatal(err)
+		log.Err.Panic(err)
 	}
 	defer resp.Body.Close()
 
@@ -87,7 +87,7 @@ func (a APOD) CreateDescription() string {
 func (a APOD) DownloadImage(path string) {
 	resp, err := http.Get(a.ImageURL)
 	if err != nil {
-		log.Err.Fatal(err)
+		log.Err.Panic(err)
 	}
 	defer resp.Body.Close()
 

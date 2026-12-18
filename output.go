@@ -30,6 +30,8 @@ func (o output) createVideo(ffmpegPreset FFMPEGPreset) {
 	if err := shell.Execute(o.assembleFFMPEGArgs(ffmpegPreset)...); err != nil {
 		log.Err.Fatalf("%v: stderr=%q", err, stderr.String())
 	}
+
+	log.OK.Printf("created video. path=%q", o.video)
 }
 
 func deferOutput() output {
@@ -48,11 +50,15 @@ func deferOutput() output {
 
 func (o output) clean() {
 	if cleanFiles {
-		log.Info.Println("cleaning up...")
+		log.Info.Println("cleaning up temporary files...")
 		for _, file := range []string{o.image, o.audio, o.subtitles, o.video} {
 			if err := os.Remove(file); err != nil {
-				log.Err.Fatalf("failed to remove file: %v", err)
+				if !os.IsNotExist(err) {
+					log.Err.Printf("error while cleaning up: %v", err)
+				}
 			}
 		}
+		return
 	}
+	log.Info.Println("skipped cleaning temporary files. use --clean to enable")
 }

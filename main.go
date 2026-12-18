@@ -34,7 +34,7 @@ func main() {
 	cf := llm.NewCFClient(cfwAccountID, cfwAPIKey)
 	transcription, err := llm.Transcribe(cf, apod.Explanation)
 	if err != nil {
-		log.Err.Fatalf("'llm.Transcribe': %v", err)
+		log.Err.Panicf("'llm.Transcribe': %v", err)
 	}
 
 	file.MustWrite(output.audio, transcription.Audio)
@@ -49,6 +49,6 @@ func parseFlags() {
 	pflag.BoolVarP(&cleanFiles, "clean", "c", cleanFiles, "clean temporarily generated files when generating video")
 	pflag.StringVarP(&video, "video", "o", video, "path to the video output file")
 	pflag.IntVarP(&requestTimeout, "timeout", "t", requestTimeout, "request timeout in seconds")
-	pflag.StringVarP(&ffmpegPreset, "ffmpeg-preset", "ffmpeg", ffmpegPreset, "ffmpeg preset to use while generating videos (slow, fast)")
+	pflag.StringVar(&ffmpegPreset, "ffmpeg-preset", ffmpegPreset, "ffmpeg preset to use while generating videos (slow, fast)")
 	pflag.Parse()
 }

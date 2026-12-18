@@ -82,7 +82,7 @@ func (o output) assembleFFMPEGArgs(preset FFMPEGPreset) []string {
 			o.video,
 		}
 	default:
-		log.Err.Fatal("invalid ffmpeg present supplied", preset.String())
+		log.Err.Panic("invalid ffmpeg present supplied", preset.String())
 	}
 	return nil
 }
