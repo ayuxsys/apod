@@ -3,10 +3,13 @@ package uploader
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"time"
 
+	"github.com/ayuxsys/pkg/log"
 	"github.com/ayuxsys/pkg/must"
 	"github.com/tidwall/gjson"
 )
@@ -16,33 +19,77 @@ type Instagram struct {
 	ApiKey    string
 }
 
-func (i Instagram) Upload(videoURL, caption string) (int, error) {
+var (
+	IGMediaNotReadyErr = errors.New("The media is not ready to be published.")
+
+	// IGPollInterval is the poll internval in seconds when publishing a container
+	IGPollInterval = 30
+)
+
+func (i Instagram) Upload(videoURL, caption string) error {
 	containerID, err := i.createContainer(videoURL, caption)
 	if err != nil {
-		return 0, fmt.Errorf("'i.createContainer': %v", err)
+		return fmt.Errorf("'i.createContainer': %v", err)
+	}
+	log.Info.Printf("created container. id=%d", containerID)
+
+poll:
+	for {
+		time.Sleep(time.Duration(IGPollInterval) * time.Second)
+		err := i.publishContainer(containerID)
+
+		switch err {
+		case nil:
+			break poll
+		case IGMediaNotReadyErr:
+			log.Err.Println(err.Error())
+		default:
+			log.Err.Fatal(err)
+		}
 	}
 
-	reqData, err := json.Marshal(map[string]int{
-		"creation_id": containerID,
-	})
-	if err != nil {
-		return 0, err
-	}
+	return nil
+}
 
-	url := i.baseGraphAPIURL() + "/media_publish"
-	req := must.Eval(http.NewRequest(http.MethodPost, url, bytes.NewReader(reqData)))
+func (i Instagram) publishContainer(id int) error {
+	reqData := must.Eval(
+		json.Marshal(map[string]int{
+			"creation_id": id,
+		}),
+	)
+
+	req := must.Eval(
+		http.NewRequest(
+			http.MethodPost,
+			i.baseGraphAPIURL()+"/media_publish",
+			bytes.NewReader(reqData),
+		),
+	)
+	req.Header = i.header()
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return 0, err
+		return err
 	}
 	defer resp.Body.Close()
 
-	data := string(
+	respData := string(
 		must.Eval(io.ReadAll(resp.Body)),
 	)
 
-	return int(gjson.Get(data, "id").Int()), nil
+	postID := int(gjson.Get(respData, "id").Int())
+
+	if postID == 0 {
+		if int(gjson.Get(respData, "error.code").Int()) == 9007 {
+			return IGMediaNotReadyErr
+		} else {
+			return fmt.Errorf("unable to get post id from response: %s", respData)
+		}
+	}
+
+	log.Info.Printf("created post. id=%d", postID)
+
+	return nil
 }
 
 func (i Instagram) createContainer(videoURL, caption string) (int, error) {
@@ -76,7 +123,7 @@ func (i Instagram) createContainer(videoURL, caption string) (int, error) {
 
 func (i Instagram) baseGraphAPIURL() string {
 	return fmt.Sprintf(
-		"https://graph.facebook.com/v27.0/%d/media_publish",
+		"https://graph.facebook.com/v27.0/%d",
 		i.AccountID,
 	)
 }

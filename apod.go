@@ -121,6 +121,11 @@ func htmlToText(data string) string {
 	).Text()
 }
 
+// todo
+func (a APOD) InstaCaption() string {
+	return a.CreateDescription()
+}
+
 // todo: use LLM inference to generate tags from explanation
 func (a APOD) Tags() []string {
 	return []string{

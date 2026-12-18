@@ -26,8 +26,36 @@ func init() {
 }
 
 func (o output) upload(apod APOD) {
+	var videoCloudURL string
+
 	o.upYT(apod)
 	o.upPG(apod)
+
+	f := must.Eval(os.Open(o.video))
+	defer f.Close()
+
+	file := uploader.File{
+		Name:     filepath.Base(o.video),
+		Reader:   f,
+		MimeType: "video/mp4",
+	}
+
+	videoCloudURL = o.upDrive(file)
+
+	if uploadInsta {
+		if videoCloudURL == "" {
+			log.Err.Println("upload instagram required atleast one url of video uploaded to a cloud")
+		} else {
+			insta := uploader.Instagram{
+				AccountID: instaAccID,
+				ApiKey:    instaAPIKey,
+			}
+			if err := insta.Upload(videoCloudURL, apod.InstaCaption()); err != nil {
+				log.Err.Println("insta upload", err)
+			}
+		}
+	}
+
 }
 
 func (o output) upPG(apod APOD) {
@@ -46,13 +74,6 @@ func (o output) upPG(apod APOD) {
 func (o output) upYT(apod APOD) {
 	f := must.Eval(os.Open(o.video))
 	defer f.Close()
-
-	file := uploader.File{
-		Name:     filepath.Base(o.video),
-		MimeType: "video/mp4",
-		Reader:   f,
-	}
-
 	if uploadYouTube != true {
 		yt := uploader.Youtube{CredsJSON: googleOAuthCreds}
 		err := yt.Upload(
@@ -75,9 +96,14 @@ func (o output) upYT(apod APOD) {
 			log.Err.Printf("upload %q to youtube: %v", o.video, err)
 		}
 	}
+}
+
+func (o output) upDrive(file uploader.File) string {
+	var url string
 
 	if uploadDrive == true {
-		url, err := uploader.UploadGoogleDrive(file, googleOAuthCreds)
+		var err error
+		url, err = uploader.UploadGoogleDrive(file, googleOAuthCreds)
 		if err != nil {
 			log.Err.Printf("upload to google drive failed: %v", err)
 		} else {
@@ -85,4 +111,5 @@ func (o output) upYT(apod APOD) {
 		}
 	}
 
+	return url
 }
