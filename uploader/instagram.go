@@ -2,6 +2,7 @@ package uploader
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -24,18 +25,45 @@ var (
 
 	// IGPollInterval is the poll internval in seconds when publishing a container
 	IGPollInterval = 30
+
+	// IGTimeout is the timeout in seconds after which the upload fails and timesout
+	IGTimeout = 30
 )
 
 func (i Instagram) Upload(videoURL, caption string) error {
+	log.Info.Printf("uploading to instagram video=%q", videoURL)
+	ctx, cancel := context.WithTimeout(
+		context.Background(),
+		time.Duration(IGTimeout)*time.Second,
+	)
+	defer cancel()
+
+	done := make(chan error, 1)
+
+	go func() {
+		done <- i.upload(videoURL, caption)
+	}()
+
+	select {
+	case err := <-done:
+		return err
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func (i Instagram) upload(videoURL, caption string) error {
 	containerID, err := i.createContainer(videoURL, caption)
 	if err != nil {
 		return fmt.Errorf("'i.createContainer': %v", err)
 	}
+
 	log.Info.Printf("created container. id=%d", containerID)
 
 poll:
 	for {
 		time.Sleep(time.Duration(IGPollInterval) * time.Second)
+
 		err := i.publishContainer(containerID)
 
 		switch err {
@@ -44,7 +72,7 @@ poll:
 		case IGMediaNotReadyErr:
 			log.Err.Println(err.Error())
 		default:
-			log.Err.Fatal(err)
+			return err
 		}
 	}
 

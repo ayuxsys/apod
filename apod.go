@@ -37,7 +37,7 @@ func fetchAPOD(apiKey, date string) APOD {
 		log.Err.Fatalf("invalid date %q: expected format YYYY-MM-DD", date)
 	}
 	url := fmt.Sprintf(
-		"https://science.nasa.gov/wp-json/wp/v2/apod-basic?api_key=%s&date=%s",
+		"https://science.nasa.gov/wp-json/wp/v2/apod-basic?api_key=%s&date=%s&per_page=1",
 		apiKey,
 		date,
 	)

@@ -1,7 +1,9 @@
 package main
 
 import (
+	"net/http"
 	"os"
+	"time"
 
 	"github.com/ayuxsys/apod/llm"
 	"github.com/ayuxsys/pkg/file"
@@ -10,14 +12,16 @@ import (
 )
 
 var (
-	tmpDir     = os.TempDir()
-	cleanFiles = false
-	video      = "apod-*.mp4"
+	tmpDir         = os.TempDir()
+	cleanFiles     = false
+	video          = "apod-*.mp4"
+	requestTimeout = 30
 )
 
 func main() {
 	parseFlags()
 	log.EnableTimeStamps()
+	http.DefaultClient.Timeout = time.Duration(requestTimeout) * time.Second
 
 	output := deferOutput()
 	defer output.clean()
@@ -43,5 +47,6 @@ func parseFlags() {
 	pflag.StringVarP(&tmpDir, "tmp-dir", "d", tmpDir, "directory to use for storing files")
 	pflag.BoolVarP(&cleanFiles, "clean", "c", cleanFiles, "clean temporarily generated files when generating video")
 	pflag.StringVarP(&video, "video", "o", video, "path to the video output file")
+	pflag.IntVarP(&requestTimeout, "timeout", "t", requestTimeout, "request timeout in seconds")
 	pflag.Parse()
 }
