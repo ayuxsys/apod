@@ -15,7 +15,7 @@ var (
 	tmpDir         = os.TempDir()
 	cleanFiles     = false
 	video          = "apod-*.mp4"
-	requestTimeout = 30
+	requestTimeout = 10 * 60
 	ffmpegPreset   = "fast"
 )
 

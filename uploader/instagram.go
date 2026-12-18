@@ -23,15 +23,15 @@ type Instagram struct {
 var (
 	IGMediaNotReadyErr = errors.New("The media is not ready to be published.")
 
-	// IGPollInterval is the poll internval in seconds when publishing a container
+	// IGPollInterval is the poll internval in seconds when publishing a container (default: 30 seconds)
 	IGPollInterval = 30
 
-	// IGTimeout is the timeout in seconds after which the upload fails and timesout
-	IGTimeout = 30
+	// IGTimeout is the timeout in seconds after which the instagram upload fails and timesout (default: 10 minutes)
+	IGTimeout = 10 * 60
 )
 
 func (i Instagram) Upload(videoURL, caption string) error {
-	log.Info.Printf("uploading to instagram video=%q", videoURL)
+	log.Info.Printf("uploading to instagram. video=%q", videoURL)
 	ctx, cancel := context.WithTimeout(
 		context.Background(),
 		time.Duration(IGTimeout)*time.Second,
