@@ -10,9 +10,9 @@ import (
 	"google.golang.org/api/youtube/v3"
 )
 
-func init() {
+func preloadOAuthTokens() {
 	// load token.json in advance type shit
-	if uploadYouTube == true {
+	if uploadYouTube {
 		if _, err := uploader.YTGetTokenSource(googleOAuthCreds); err != nil {
 			log.Err.Println("'uploader.YTGetTokenSource': ", err)
 		}
@@ -23,6 +23,8 @@ func init() {
 			log.Err.Println("'uploader.GoogleDriveGetTokenSource': ", err)
 		}
 	}
+
+	log.OK.Println("loaded oauth tokens")
 }
 
 func (o output) upload(apod APOD) {

@@ -19,8 +19,18 @@ var (
 	ffmpegPreset   = "fast"
 )
 
-func main() {
+func init() {
+	initEnv()
+	args := os.Args
+	if len(args) > 1 && args[1] == "init" {
+		preloadOAuthTokens()
+		os.Exit(0)
+	}
+
 	parseFlags()
+}
+
+func main() {
 	log.EnableTimeStamps()
 	http.DefaultClient.Timeout = time.Duration(requestTimeout) * time.Second
 

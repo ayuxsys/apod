@@ -4,8 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
+	"net/url"
 	"os"
+	"strings"
 
+	"github.com/ayuxsys/pkg/log"
+	"github.com/ayuxsys/pkg/must"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 )
@@ -31,13 +36,12 @@ func GoogleTokenSourceFromCredentials(credsFile, tokensFile string, scopes ...st
 			oauth2.ApprovalForce,
 		)
 
-		fmt.Println("Open this URL in your browser:\n", authURL)
-		fmt.Print("Paste authorization code: ")
+		log.Info.Printf("fetching oauth token. scope(s)=%q", strings.Join(scopes, ","))
+		log.Info.Println("Open this URL in your browser:\n", authURL)
 
-		var code string
-		if _, err := fmt.Scanln(&code); err != nil {
-			return nil, fmt.Errorf("read authorization code: %w", err)
-		}
+		code := oauthListenCode(":" + must.Eval(
+			url.Parse(cfg.RedirectURL)).Port(),
+		)
 
 		tok, err = cfg.Exchange(ctx, code)
 		if err != nil {
@@ -68,4 +72,29 @@ func googleOAuthConfigFromCredentials(credsFile string, scopes ...string) (*oaut
 		cfg.RedirectURL = "http://localhost:8080"
 	}
 	return cfg, nil
+}
+
+func oauthListenCode(addr string) string {
+	codeChan := make(chan string)
+
+	srv := &http.Server{
+		Addr: addr,
+		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			codeChan <- r.URL.Query().Get("code")
+		}),
+	}
+
+	go func() {
+		if err := srv.ListenAndServe(); err != nil {
+			log.Err.Fatal(err)
+		}
+	}()
+
+	code := <-codeChan
+
+	if err := srv.Shutdown(context.Background()); err != nil {
+		log.Err.Fatal(err)
+	}
+
+	return code
 }

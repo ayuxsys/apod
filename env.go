@@ -21,7 +21,7 @@ var (
 	postgresURL      string
 )
 
-func init() {
+func initEnv() {
 	if err := godotenv.Load(".env"); err != nil {
 		panic(err)
 	}
