@@ -76,6 +76,22 @@ go build -o apod .
 ./apod
 ```
 
+### Google OAuth setup
+
+If YouTube or Google Drive uploads are enabled, run the initialization
+command once from the repository root to authorize the application and
+create the local token files:
+
+```sh
+go run . init
+```
+
+The command uses the Google OAuth credentials file configured by
+`GOOGLE_0AUTH_CREDS`. Follow the authorization URL printed in the
+terminal. The resulting `yt_token.json` and/or `drive_token.json` files
+are stored in the repository's working directory and are reused on
+subsequent runs. Keep these token files private.
+
 By default, the generated video is written to `apod-<timestamp>.mp4` in
 the current directory. The command also accepts these flags:
 
@@ -84,7 +100,7 @@ the current directory. The command also accepts these flags:
 | `-d`, `--tmp-dir` | Directory for temporary files (defaults to the system temporary directory). |
 | `-c`, `--clean` | Remove temporary files after video generation. |
 | `-o`, `--video` | Output video path (defaults to `apod-*.mp4`; `*` is replaced with a timestamp). |
-| `-t`, `--timeout` | HTTP request timeout in seconds (defaults to `30`). |
+| `-t`, `--timeout` | HTTP request timeout in seconds (defaults to `600` (10 minutes)). |
 | `--ffmpeg-preset` | FFmpeg encoding preset: `fast` or `slow` (defaults to `fast`). |
 
 For example, to use a dedicated temporary directory, clean up
@@ -286,6 +302,7 @@ Related reading: [GoReleaser documentation](https://goreleaser.com/).
 ├── env.go
 ├── ffmpeg.go
 ├── go.mod
+├── LICENSE
 ├── main.go
 ├── output.go
 ├── README.md
