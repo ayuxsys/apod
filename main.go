@@ -17,6 +17,7 @@ var (
 	video          = "apod-*.mp4"
 	requestTimeout = 10 * 60
 	ffmpegPreset   = "fast"
+	tags           string
 )
 
 func init() {
@@ -60,5 +61,6 @@ func parseFlags() {
 	pflag.StringVarP(&video, "video", "o", video, "path to the video output file")
 	pflag.IntVarP(&requestTimeout, "timeout", "t", requestTimeout, "request timeout in seconds")
 	pflag.StringVar(&ffmpegPreset, "ffmpeg-preset", ffmpegPreset, "ffmpeg preset to use while generating videos (slow, fast)")
+	pflag.StringVar(&tags, "tags", "", "comma seperated tags to use while posting to social media platforms (example: 'nasa,astro'. use - for none)")
 	pflag.Parse()
 }

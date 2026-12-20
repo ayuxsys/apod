@@ -138,10 +138,17 @@ func (a APOD) InstagramTags() string {
 
 // todo: use LLM inference to generate tags from explanation
 func (a APOD) Tags() []string {
-	return []string{
-		"space",
-		"universe",
-		"NASA",
-		"science",
+	switch tags {
+	case "-":
+		return nil
+	case "":
+		return []string{
+			"space",
+			"universe",
+			"NASA",
+			"science",
+		}
+	default:
+		return strings.Split(tags, ",")
 	}
 }
