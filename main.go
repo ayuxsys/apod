@@ -18,6 +18,7 @@ var (
 	requestTimeout = 10 * 60
 	ffmpegPreset   = "fast"
 	tags           string
+	disableUpload  bool
 )
 
 func init() {
@@ -52,7 +53,9 @@ func main() {
 	file.MustWrite(output.subtitles, []byte(transcription.Subtitles))
 
 	output.createVideo(FFMPEGPresetFromString(ffmpegPreset))
-	output.upload(apod)
+	if !disableUpload {
+		output.upload(apod)
+	}
 }
 
 func parseFlags() {
@@ -62,5 +65,6 @@ func parseFlags() {
 	pflag.IntVarP(&requestTimeout, "timeout", "t", requestTimeout, "request timeout in seconds")
 	pflag.StringVar(&ffmpegPreset, "ffmpeg-preset", ffmpegPreset, "ffmpeg preset to use while generating videos (slow, fast)")
 	pflag.StringVar(&tags, "tags", "", "comma seperated tags to use while posting to social media platforms (example: 'nasa,astro'. use - for none)")
+	pflag.BoolVar(&disableUpload, "no-upload", false, "disable all uploads")
 	pflag.Parse()
 }
